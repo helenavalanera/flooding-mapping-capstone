@@ -79,6 +79,20 @@ Este ambiente de desenvolvimento não tem acesso às credenciais (que ficam nos 
 7. Validar na URL pública: `curl -sI -H "Range: bytes=0-16383"` no PMTiles (206 e CORS), gzip e `Cache-Control: immutable` nos tiles, `cf-cache-status` em duas leituras, `tests/e2e/estatico.js` e `tests/e2e/geoai.js` contra as URLs reais.
 Qualquer mudança que dispare deploy em produção depende de autorização explícita.
 
+## Camada de mobilidade (prefixo próprio)
+A camada opcional de mobilidade (trechos prioritários, linhas e paradas de ônibus, rede caminhável em triagem elevada) vai num prefixo **próprio** do bucket, `mobilidade-<hash>/`, com manifesto próprio, como a camada E: a versão principal dos dados (`d-b7f6f03555d9`) e a pasta `fase3_web` não são tocadas. Itinerários e paradas vêm do GTFS da EPTC (feed vencido, serviço programado); a licença do GTFS não foi relida e a publicação foi decidida pela autora.
+
+```bash
+export PYTHONPATH=src
+.venv/bin/python tools/preparar_camada_mobilidade.py                          # data/processed/mobilidade_web/ (depende de outputs/tables/analise_mobilidade/)
+.venv/bin/python tools/preparar_para_r2.py --so-mobilidade                    # data/interim/r2_preparado/mobilidade-<hash>/ e docs/manifestos/manifesto_mobilidade-<hash>.json
+.venv/bin/python tools/enviar_para_r2.py data/interim/r2_preparado/mobilidade-<hash>                   # ensaio: não envia nada
+# no SEU terminal, com `pip install boto3` e as variáveis R2_* (nunca pelo chat):
+.venv/bin/python tools/enviar_para_r2.py data/interim/r2_preparado/mobilidade-<hash> --enviar --prefixo mobilidade-<hash>
+```
+
+Rodada preparada em 2026-11-29: `mobilidade-9219c7c26844`, 3.538 objetos, 2,5 MB comprimidos (8,1 MB originais). **Só depois do envio**, em `config/publicacao.json`, acrescentar `"mobilidade_publicada": true` e `"mobilidade": {"prefixo": "mobilidade-9219c7c26844", "manifesto": "docs/manifestos/manifesto_mobilidade-9219c7c26844.json"}`: o build de produção (`python -m flooding_mapping.app.build --out site`) passa a declarar a camada no `config-dados.js` com o hash esperado do `meta.json`, copia `mobilidade.js` e liga o script no painel. Ligar a chave antes do envio faria o site publicado apontar para objetos que não existem. Os filtros continuam desligados por padrão. Depois: deploy do Pages (`publicar-site.yml`, manual) e a validação da seção anterior.
+
 ## Configuração de produção (config/publicacao.json)
 A produção lê os dados do R2 por uma configuração versionada, sem mexer no desenvolvimento local:
 - `config/publicacao.json` guarda a versão (`d-b7f6f03555d9`), o arquivo do mapa-base (`mapa/poa.pmtiles`), as camadas publicadas (`fase3` e `drenagem`; a camada E, `geoai`, não está nesta versão) e a URL pública do bucket em `r2_url`. **Com `r2_url` nulo o build gera a configuração local de sempre**; com a URL preenchida, `python -m flooding_mapping.app.build --out dist` (o que o Pages já executa) escreve em `dist/config-dados.js` as URLs do R2, a versão e os hashes esperados dos `meta.json`, e em `dist/_headers` a CSP com a origem do R2 só em `connect-src` e `img-src`. `--sem-publicacao` ignora a configuração. O `config-dados.js` do repositório continua com caminhos relativos.

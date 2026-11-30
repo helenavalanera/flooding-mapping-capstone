@@ -3,7 +3,7 @@
 Marcado só o que foi verificado em 2026-11-29. `[x]` verificado · `[ ]` pendente · **(externo)** depende de decisão ou ação fora desta revisão.
 
 ## Código e testes
-- [x] Suíte completa executada: 934 passam, 22 ignorados, 5 falham ([`estado_final_projeto.md`](estado_final_projeto.md)).
+- [x] Suíte completa executada: 942 passam, 22 ignorados, 5 falham ([`estado_final_projeto.md`](estado_final_projeto.md)).
 - [x] As 5 falhas são as mesmas de antes das alterações, com causa e comando documentados.
 - [ ] Testes de navegador (`tests/e2e`) executados: não rodaram (variáveis `PLAYWRIGHT_CORE` e `CHROME_PATH` ausentes). **(externo)**
 - [ ] Regenerar `data/processed/fase3_web/` para zerar as 5 falhas: não feito; altera dado distribuído e exige autorização. **(externo)**
@@ -13,12 +13,13 @@ Marcado só o que foi verificado em 2026-11-29. `[x]` verificado · `[ ]` penden
 - [x] Quatro abas preservadas; build padrão idêntico ao anterior (testado).
 - [x] Filtros de mobilidade opcionais, desligados por padrão, com consulta ao clicar (capturas reais).
 - [ ] Verificação em celular e com `--fase3` e `--drenagem` ligadas: não feita.
-- [ ] Mobilidade na versão publicada: **não publicada**; build local apenas. **(externo)**
+- [x] Camada de mobilidade preparada para publicação em prefixo próprio (`mobilidade-9219c7c26844`, 3.538 objetos, manifesto em `docs/manifestos/`), com testes; ensaio do envio feito sem credencial.
+- [ ] Mobilidade na versão publicada: **não publicada**; falta enviar ao R2 (`tools/enviar_para_r2.py --enviar`, com as credenciais `R2_*` da autora), ligar `mobilidade_publicada` em `config/publicacao.json` e fazer o deploy do Pages. **(externo)**
 
 ## Dados e fontes
 - [x] Manifesto: 9 SHA-256 conferidos; contagens conferidas.
 - [x] Nada de m² de A e B, texto de notícias ou caminho de máquina na camada distribuível (testado).
-- [ ] Licença do GTFS da EPTC relida no portal antes de publicar linhas e paradas. **(externo)**
+- [ ] Licença do GTFS da EPTC relida no portal. **Decisão da autora nesta revisão: publicar linhas e paradas antes de relê-la**; a camada leva a atribuição à EPTC e o risco fica registrado. **(externo)**
 - [ ] Regularização documental de Profill e drenagem (`base_legal_dados.md`). **(externo)**
 - [x] Feed GTFS declarado vencido em todas as saídas.
 
@@ -37,4 +38,4 @@ Marcado só o que foi verificado em 2026-11-29. `[x]` verificado · `[ ]` penden
 
 ## Git
 - [x] Alterações em um commit em `develop`, em nome da autora; nenhum deploy executado (os fluxos de publicação são manuais).
-- [ ] Publicação (deploy) da versão com mobilidade: não feita. **(externo)**
+- [ ] Publicação (envio ao R2 e deploy) da versão com mobilidade: não feita. **(externo)**

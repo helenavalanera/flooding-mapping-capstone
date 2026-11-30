@@ -1,0 +1,29 @@
+{
+ "formato": 1,
+ "versao_dos_dados": "mobilidade-9219c7c26844",
+ "camada": "mobilidade",
+ "natureza": "cruzamento de camadas e de rede: nada aqui é risco, previsão, profundidade ou probabilidade",
+ "mobilidade": {
+  "meta_sha256": "6837a99439780a7337f0a91c4149907fe878c7d0c3ec4f438d93b48c071d095a",
+  "meta_bytes": 29516,
+  "camadas": {
+   "prioritarios": 3144,
+   "linhas": 487,
+   "paradas": 5234,
+   "caminhavel": 24432
+  },
+  "gtfs": {
+   "feed_version": "3.5@20250918",
+   "feed_end_date": "20251218",
+   "feed_vigente_na_execucao": false
+  }
+ },
+ "objetos_no_bucket": 3538,
+ "bytes_no_bucket": 2464401,
+ "fontes_dos_hashes": [
+  "data/processed/mobilidade_web/ (tools/preparar_camada_mobilidade.py)",
+  "data/interim/r2_preparado/mobilidade-9219c7c26844/cabecalhos.json (este script)",
+  "outputs/tables/analise_mobilidade/manifesto.json (fontes e regras da análise)"
+ ],
+ "observacao": "Prefixo próprio da camada de mobilidade: não faz parte da versão principal dos dados e não a substitui. Itinerários e paradas do GTFS da EPTC (feed vencido, serviço programado); a licença do GTFS não foi relida e a publicação foi decidida pela autora. Cruzamento de camadas e de rede, sem risco, previsão nem probabilidade."
+}

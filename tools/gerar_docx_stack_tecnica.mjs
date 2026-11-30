@@ -137,11 +137,12 @@ corpo.push(item("Aplicação: Cloudflare Pages, endereço configurado https://fl
 corpo.push(item("Dados derivados: Cloudflare R2, versão d-b7f6f03555d9 (camadas fase3 e drenagem, mais a camada de GeoAI); a página confere o SHA-256 do meta.json de cada camada antes de usá-lo."));
 corpo.push(item("Política de conteúdo (CSP) escrita no _headers pelo build: origem própria, cdnjs, s3.amazonaws.com (relevo) e a origem do R2."));
 corpo.push(item("GitHub Actions: publicar-site.yml, acionado manualmente (workflow_dispatch); nenhum push dispara publicação."));
-corpo.push(item("A camada de mobilidade é local: não está na versão publicada."));
+corpo.push(item("A camada de mobilidade está preparada para publicação em prefixo próprio do R2 (mobilidade-9219c7c26844, 3.538 objetos, 2,5 MB) com manifesto próprio; o envio ao R2 e o deploy dependem das credenciais da autora e ainda não foram feitos."));
+corpo.push(item("Licença do GTFS da EPTC: não relida; a autora decidiu publicar linhas e paradas assim, com atribuição à EPTC."));
 
 corpo.push(h1("9. Qualidade e testes"));
 corpo.push(tabela(["Verificação", "Resultado em 29/11/2026"], [
-  ["pytest (suíte completa)", "934 passaram, 22 ignorados, 5 falharam (265,6 s)"],
+  ["pytest (suíte completa)", "942 passaram, 22 ignorados, 5 falharam (294,5 s)"],
   ["As 5 falhas", "Mesma causa: data/processed/fase3_web/ foi gerado sem o recorte municipal (176.836 trechos em vez de 143.149). Quatro em test_fase4_camada.py e uma em test_landing.py; anteriores às alterações de fechamento"],
   ["Testes de JavaScript", "Executados em Node, sem navegador (por exemplo test_fase41_js.py e a inércia do mobilidade.js)"],
   ["Testes de navegador (e2e)", "Não executados: exigem PLAYWRIGHT_CORE e CHROME_PATH. As capturas da mobilidade foram feitas por script próprio com Chrome"],
@@ -167,7 +168,7 @@ corpo.push(item("Não há evidência de campo nem mapa de áreas atingidas de 20
 corpo.push(item("Parte das fontes tem licença não confirmada; nenhum dado derivado novo vai ao Git."));
 
 const doc = new Document({
-  creator: "Helena de Oliveira Valanera", title: "Flooding Mapping: stack técnica", description: "Stack técnica do Flooding Mapping",
+  creator: "Helena de Oliveira Valanera", lastModifiedBy: "Helena de Oliveira Valanera", title: "Flooding Mapping: stack técnica", description: "Stack técnica do Flooding Mapping",
   styles: {
     default: { document: { run: { font: FONTE, size: 22 } } },
     paragraphStyles: [

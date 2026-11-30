@@ -54,7 +54,7 @@
   function avisoGtfs() {
     var g = Mob.meta && Mob.meta.gtfs; if (!g) return "";
     return "Feed GTFS " + esc(g.feed_version) + ", vigência até " + esc(g.feed_end_date) + (g.feed_vigente_na_execucao ? "" : " (vencido há " + esc(g.dias_desde_o_fim_do_feed) + " dias na geração dos dados)") +
-      ": serviço programado, não a operação atual. Itinerários casados por proximidade: a exposição do coletivo é um limite inferior.";
+      ": serviço programado, não a operação atual. Itinerários casados por proximidade: a exposição do coletivo é um limite inferior. Fonte: Empresa Pública de Transporte e Circulação (EPTC), dados abertos de Porto Alegre.";
   }
   function detalheHtml(camada, rec) {
     var linhas = Object.keys(rec).filter(function (c) { return c !== "sinal_combinado_prioritario" || camada === "prioritarios" || camada === "caminhavel"; }).map(function (c) {
@@ -121,7 +121,7 @@
     var box = el("mob-opcoes"); if (!box) return;
     box.innerHTML = "<h3 id='h-mob' class='small'>Mobilidade (opcional)</h3>" + ORDEM.map(function (c) {
       return "<label class='camada'><input type='checkbox' data-mob='" + c + "'" + (Mob.ligadas[c] ? " checked" : "") + "> " + esc(CAMADAS[c].rotulo) + "</label>";
-    }).join("") + "<p class='small'>Cruzamento de camadas e de rede. " + esc((Mob.meta.avisos || [])[1] || "") + "</p>" + sintese();
+    }).join("") + "<p class='small'>Cruzamento de camadas e de rede. " + esc((Mob.meta.avisos || [])[1] || "") + "</p>" + sintese() + "<p class='small'>" + (Mob.meta.atribuicao || []).map(esc).join(" ") + "</p>";
     Array.prototype.forEach.call(box.querySelectorAll("input[data-mob]"), function (i) { i.addEventListener("change", function () { Mob.ligadas[i.dataset.mob] = i.checked; aplicar(i.dataset.mob); }); });
   }
   function montar() {

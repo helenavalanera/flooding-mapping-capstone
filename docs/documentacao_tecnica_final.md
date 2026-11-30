@@ -155,7 +155,8 @@ A interface continua com quatro abas (Resultados, Mapa, Simulador, Proveniência
 | adicionado | `src/flooding_mapping/analise_mobilidade/` (`espinha`, `coletivo`, `pedestres`, `carros`, `executar`) | análise offline por trecho; reutiliza `robustness.build_graph`, `remove_segments` e `criticality.screen_segment` |
 | adicionado | `src/flooding_mapping/camada_mobilidade.py`, `tools/preparar_camada_mobilidade.py` | mesmo formato da drenagem; reutiliza `camada_drenagem.fragmentos/escrever_geojson` e `camada_fase3.gerar_tiles` |
 | adicionado | `src/flooding_mapping/app/static/mobilidade.js` | filtros e consulta ao clicar; inerte sem `FM_DADOS.mobilidade` |
-| modificado | `app/build.py` | parâmetro `mobilidade` e flag `--mobilidade`; sem a flag o retorno e os arquivos não mudam |
+| modificado | `app/build.py` | parâmetro `mobilidade`, flag `--mobilidade` e `habilitar_mobilidade`; `carregar_publicacao` valida `mobilidade_publicada` (prefixo `mobilidade-<12 hex>`, manifesto próprio); sem nenhum dos dois o retorno e os arquivos não mudam |
+| modificado | `tools/preparar_para_r2.py` | `preparar_mobilidade` e `--so-mobilidade`: prefixo próprio no bucket, com manifesto em `docs/manifestos/` |
 | modificado | `Makefile`, `tools/consolidar_documentacao.py`, `docs/inventario_fontes.md`, `README.md`, `docs/README.md` | só acréscimos de alvos e entradas, mais a linha do GTFS e o README enxuto |
 | removido do fluxo vigente (preservado) | seções de frentes arquivadas do README | movidas sem alteração para [`historico_frentes_arquivadas.md`](historico_frentes_arquivadas.md) |
 | não alterado | camadas A a E, `fase3_web/`, `drenagem_web/`, `static/data/*.json`, `territorio_poa.json`, `mapa.js` | os testes de escopo e de build passam sem mudança |
@@ -183,12 +184,16 @@ Por trecho de Porto Alegre (143.374 trechos de `matriz_trechos`; o recorte ofici
 
 SHA-256 e datas de cada fonte de uma execução ficam em `outputs/tables/analise_mobilidade/manifesto.json` (os nove hashes foram conferidos contra os arquivos).
 
+### 12.5.1 Publicação da camada de mobilidade
+
+Segue o padrão da camada E: prefixo próprio no R2 (`mobilidade-<hash do conteúdo>`), manifesto próprio e `meta_sha256` conferido pela página; a versão principal (`d-b7f6f03555d9`) e `fase3_web` não mudam. Preparado em 29/11/2026: `mobilidade-9219c7c26844`, 3.538 objetos, 2,5 MB comprimidos. A chave `mobilidade_publicada` de `config/publicacao.json` fica **desligada** até o envio, para o site publicado não apontar para objetos inexistentes. **Licença:** o GTFS da EPTC (Creative Commons Atribuição segundo o portal) não foi relido; a autora decidiu publicar linhas e paradas assim, com a atribuição à EPTC e ao OpenStreetMap no painel e no `meta.json`. Procedimento: [`r2_cache.md`](r2_cache.md).
+
 ### 12.6 Componentes por estado
 
 | Componente | Estado |
 |---|---|
 | Motor da Fase 3 (A, B, C), drenagem (D), landing, painel com quatro abas, site estático | **implementado** |
-| Análise de mobilidade offline e filtros opcionais do mapa | **implementado e testado**; demonstrável localmente; **não publicado** |
+| Análise de mobilidade offline e filtros opcionais do mapa | **implementado e testado**; demonstrável localmente; **preparado para publicação** (`mobilidade-9219c7c26844`) e **não publicado**: o envio ao R2 e o deploy dependem das credenciais da autora |
 | GeoAI, fração construída (E) | **experimental** (não alimenta o motor nem as classes) |
 | Frente estadual (DAER, S2iD, CPRv BM, previsão de 72 h), PWA, painel de duas escalas, coletor, gatilho municipal | **arquivado** ([`historico_frentes_arquivadas.md`](historico_frentes_arquivadas.md)) |
 | GTFS vigente; revisão de C; sentido de circulação no casamento; conectividade a pé por trecho; mapas estáticos dos produtos; evidência de campo | **planejado/pendente** (nada disso existe hoje) |

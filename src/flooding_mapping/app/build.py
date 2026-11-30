@@ -76,7 +76,16 @@ def carregar_publicacao(caminho: Path = PUBLICACAO, local: bool = False) -> dict
         if gman["versao_dos_dados"] != g["prefixo"] or not HASH.match(gman["geoai"]["meta_sha256"]):
             raise SystemExit("o manifesto da camada E não corresponde ao prefixo ou não traz o hash do meta.json")
         geoai = {"url": f"{url}/{g['prefixo']}/geoai/", "meta_sha256": gman["geoai"]["meta_sha256"]}
-    return {**pub, "hashes": hashes, "manifesto_dados": man, "geoai_cfg": geoai}
+    mobilidade = None
+    if pub.get("mobilidade_publicada"):   # camada opcional de mobilidade: prefixo PRÓPRIO no bucket, manifesto próprio, sem tocar a versão principal
+        m = pub.get("mobilidade") or {}
+        if not re.fullmatch(r"mobilidade-[0-9a-f]{12}", m.get("prefixo", "")):
+            raise SystemExit("mobilidade_publicada exige mobilidade.prefixo no formato mobilidade-<12 hex> em config/publicacao.json")
+        mman = json.loads((RAIZ / m["manifesto"]).read_text(encoding="utf-8"))
+        if mman["versao_dos_dados"] != m["prefixo"] or not HASH.match(mman["mobilidade"]["meta_sha256"]):
+            raise SystemExit("o manifesto da camada de mobilidade não corresponde ao prefixo ou não traz o hash do meta.json")
+        mobilidade = {"url": f"{url}/{m['prefixo']}/mobilidade/", "meta_sha256": mman["mobilidade"]["meta_sha256"]}
+    return {**pub, "hashes": hashes, "manifesto_dados": man, "geoai_cfg": geoai, "mobilidade_cfg": mobilidade}
 
 
 def origem_do_r2(pub: dict) -> str:
@@ -129,6 +138,21 @@ def copiar_interface(out: Path) -> None:
         shutil.copy(path, out / "data" / path.name)
 
 
+def habilitar_mobilidade(out: Path, url: str, meta_sha256: str | None = None) -> None:
+    """Liga os filtros opcionais de mobilidade no painel: copia ``mobilidade.js``, acrescenta seu ``<script>`` e declara onde estão os dados (e o hash esperado do meta.json, se houver)."""
+    shutil.copy(STATIC / "mobilidade.js", out / "mobilidade.js")
+    painel = (out / "painel.html").read_text(encoding="utf-8")
+    marca = '<script src="painel.js"></script>'
+    if marca not in painel:
+        raise ValueError("painel.html sem o script painel.js: não dá para acrescentar mobilidade.js")
+    (out / "painel.html").write_text(painel.replace(marca, '<script src="mobilidade.js"></script>\n  ' + marca), encoding="utf-8")
+    declaracao = f"\nwindow.FM_DADOS.mobilidade = {json.dumps(url)};   /* camada opcional de mobilidade: sem esta linha os filtros não aparecem */\n"
+    if meta_sha256:
+        declaracao += f"window.FM_DADOS.meta_sha256.mobilidade = {json.dumps(meta_sha256)};\n"
+    cfg = out / "config-dados.js"
+    cfg.write_text(cfg.read_text(encoding="utf-8") + declaracao, encoding="utf-8")
+
+
 def build_site(out: Path, fase3: Path | None = None, drenagem: Path | None = None, r2_origem: str | None = None, publicacao: dict | None = None, mobilidade: Path | None = None) -> dict:
     """Escreve o site em ``out`` e devolve o que foi publicado. ``publicacao`` (de ``carregar_publicacao``) liga a configuração de produção: URLs e hashes do R2 no
     ``config-dados.js`` e a origem do R2 na política de conteúdo; sem ela o site fica com a configuração local."""
@@ -146,16 +170,11 @@ def build_site(out: Path, fase3: Path | None = None, drenagem: Path | None = Non
     if drenagem is not None:   # opt-in (--drenagem): a camada de drenagem cadastrada, também derivada e fora do Git
         shutil.copytree(drenagem, out / "drenagem")
         published["drenagem"] = True
-    if mobilidade is not None:   # opt-in (--mobilidade): filtros de mobilidade no mapa existente; sem a flag nada disto é publicado e o padrão não muda
-        shutil.copytree(mobilidade, out / "mobilidade")
-        shutil.copy(STATIC / "mobilidade.js", out / "mobilidade.js")
-        painel = (out / "painel.html").read_text(encoding="utf-8")
-        marca = '<script src="painel.js"></script>'
-        if marca not in painel:
-            raise ValueError("painel.html sem o script painel.js: não dá para acrescentar mobilidade.js")
-        (out / "painel.html").write_text(painel.replace(marca, '<script src="mobilidade.js"></script>\n  ' + marca), encoding="utf-8")
-        cfg = out / "config-dados.js"
-        cfg.write_text(cfg.read_text(encoding="utf-8") + '\nwindow.FM_DADOS.mobilidade = "mobilidade/";   /* camada opcional (build --mobilidade): sem esta linha os filtros não aparecem */\n', encoding="utf-8")
+    remota = (publicacao or {}).get("mobilidade_cfg")   # camada de mobilidade já publicada no R2 (config/publicacao.json): a página aponta para ela, sem copiar a pasta
+    if remota is not None or mobilidade is not None:   # opt-in (--mobilidade) ou publicada: sem nenhum dos dois nada disto entra e o padrão não muda
+        if remota is None:
+            shutil.copytree(mobilidade, out / "mobilidade")
+        habilitar_mobilidade(out, remota["url"] if remota else "mobilidade/", remota["meta_sha256"] if remota else None)
         published["mobilidade"] = True
     (out / ".nojekyll").write_text("")
     (out / "_headers").write_text(cabecalhos(r2_origem), encoding="utf-8")

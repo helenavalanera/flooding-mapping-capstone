@@ -8,7 +8,7 @@ Verificação de 2026-11-29 (branch `develop`, base `ae5a7f4`; as alterações l
 |---|---|
 | Pronto para demonstração? | **Sim, localmente**: build com `--mobilidade`, filtros desligados por padrão, camadas e consulta ao clicar funcionando em Chrome (capturas reais em `figuras/mobilidade_0*.png`). Exige os dados locais em `data/` e o `rs.pmtiles`. |
 | Pronto para submissão? | **Código, testes e documentação: sim, com ressalvas.** A submissão em si (commit, push, publicação) não foi feita e depende de decisão da autora. |
-| Pendências impeditivas | Nenhuma técnica. Dependem de decisão externa: (1) commitar/publicar as alterações; (2) confirmar a licença do GTFS da EPTC antes de publicar linhas e paradas; (3) decidir se `data/processed/fase3_web/` será regenerado (corrige os 5 testes, mas altera dado distribuído). |
+| Pendências impeditivas | Nenhuma técnica. Dependem das credenciais e de decisão da autora: (1) enviar a camada de mobilidade ao R2 (`mobilidade-9219c7c26844`), ligar `mobilidade_publicada` em `config/publicacao.json` e fazer o deploy; (2) a licença do GTFS da EPTC segue não relida: a autora decidiu publicar assim, com atribuição à EPTC, e o risco fica registrado; (3) `data/processed/fase3_web/` **não** será regenerado (decisão da autora; as 5 falhas ficam documentadas). |
 | Riscos residuais | Ver "Riscos e inconsistências abertas". |
 
 ## Prontidão por funcionalidade (quatro estados)
@@ -16,15 +16,15 @@ Verificação de 2026-11-29 (branch `develop`, base `ae5a7f4`; as alterações l
 | Funcionalidade | Implementado | Testado | Demonstrável | Publicado |
 |---|---|---|---|---|
 | Motor da Fase 3, drenagem, landing, painel (4 abas), site estático | sim | sim | sim | configurado para `https://flooding-mapping-capstone.pages.dev` (não verificado nesta revisão) |
-| Classes `triagem_territorial` e `sinal_combinado_prioritario` | sim | sim (`test_analise_mobilidade_espinha.py`) | sim | **não** |
-| Coletivo, pedestres e carros por trecho (offline) | sim | sim (`test_analise_mobilidade_modais.py`) | sim (tabelas em `outputs/`) | **não** |
-| Camada e filtros de mobilidade no mapa | sim | sim (`test_camada_mobilidade.py`, regressão do build e do escopo) | sim, local | **não** |
+| Classes `triagem_territorial` e `sinal_combinado_prioritario` | sim | sim (`test_analise_mobilidade_espinha.py`) | sim | **não**; preparada para publicação (`mobilidade-9219c7c26844`), envio ao R2 e deploy pendentes |
+| Coletivo, pedestres e carros por trecho (offline) | sim | sim (`test_analise_mobilidade_modais.py`) | sim (tabelas em `outputs/`) | **não**; preparada para publicação (`mobilidade-9219c7c26844`), envio ao R2 e deploy pendentes |
+| Camada e filtros de mobilidade no mapa | sim | sim (`test_camada_mobilidade.py`, regressão do build e do escopo) | sim, local | **não**; preparada para publicação (`mobilidade-9219c7c26844`), envio ao R2 e deploy pendentes |
 | GeoAI, fração construída (E) | sim | sim | sim | experimental |
 | Frentes arquivadas | preservadas | fora da suíte atual | não | não |
 
 ## Testes (execução de 2026-11-29)
 
-`pytest -q`: **934 passaram, 22 ignorados, 5 falharam** (265,6 s). Antes das alterações do fechamento eram 925, 22 e 5 (as mesmas cinco); os 9 testes a mais são `test_camada_mobilidade.py`. Testes novos desta etapa de trabalho: 7 (espinha) + 11 (modais) + 9 (camada) = 27. `test_documentacao`, `test_app_build`, `test_escopo_porto_alegre` e `test_editorial` passam sem alteração nos testes existentes. Os testes de navegador (`tests/e2e`) não foram executados (exigem `PLAYWRIGHT_CORE` e `CHROME_PATH`, não configurados); as capturas foram feitas por um script próprio (`tools/demo_mobilidade/`).
+`pytest -q`: **942 passaram, 22 ignorados, 5 falharam** (294,5 s). Na primeira rodada completa eram 925 passando (com os 18 testes de espinha e modais já incluídos); desde então entraram 17 testes (9 da camada de mobilidade e 8 da publicação), sem nenhuma falha nova. As falhas são as mesmas cinco.
 
 ### As 5 falhas (preexistentes, não corrigidas de propósito)
 
@@ -63,7 +63,7 @@ Capturas: [`tools/demo_mobilidade/README.md`](../tools/demo_mobilidade/README.md
 - Em Chrome headless o mapa-base de ruas não apareceu nas capturas.
 - Em um trecho de via movimentada (Avenida da Azenha) o casamento não achou linha (`Linhas programadas: 0`): é o limite inferior documentado do casamento por proximidade, não ausência de ônibus.
 - O manifesto da análise foi gerado antes das alterações do fechamento (o código da análise não mudou depois); o commit de referência nele é `ae5a7f4` (o código novo entra no commit desta revisão).
-- Licenças: GTFS (não relida), Profill e drenagem seguem o que está em `base_legal_dados.md`.
+- Licenças: o GTFS da EPTC segue **não relido** e será publicado por decisão da autora (com atribuição à EPTC); Profill e drenagem seguem o que está em `base_legal_dados.md`. Se a EPTC contestar, a remoção é trocar a chave `mobilidade_publicada` e apagar o prefixo `mobilidade-9219c7c26844` do bucket.
 - Não há evidência de campo nem mapa de áreas atingidas de 2024.
 
 ## Arquivos novos e alterados (`git status --short`, antes do commit)

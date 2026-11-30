@@ -77,7 +77,7 @@ dados **sintéticos** (`tests/sinteticos.py`, `tests/dados/alagamentos_sintetico
 | Copernicus DEM GLO-30 (AWS Open Data) | Relevo | © DLR e.V. 2010–2014 e © Airbus Defence and Space GmbH 2014–2018, fornecido no âmbito do COPERNICUS pela União Europeia e ESA |
 | OpenStreetMap via [Geofabrik](https://download.geofabrik.de/south-america/brazil/sul.html) | Rede viária (trechos), rede caminhável, calçadas e travessias (incompletas), água e mapa-base | ODbL — © colaboradores do OpenStreetMap |
 | Drenagem cadastrada (Prefeitura de Porto Alegre) | Camada de contexto, fora do cálculo | Licença não declarada pelo serviço; regularização documental conduzida à parte pela responsável; derivados agregados publicados com atribuição (`docs/base_legal_dados.md`); os parquets e os tiles ficam fora do Git por tamanho |
-| GTFS da EPTC (feed 3.5@20250918, vigência até 2025-12-18, **vencido**) | Itinerários e paradas programados (mobilidade) | CC Atribuição segundo o portal, **licença não relida**; confirmar antes de publicar linhas e paradas (`docs/inventario_fontes.md`) |
+| GTFS da EPTC (feed 3.5@20250918, vigência até 2025-12-18, **vencido**) | Itinerários e paradas programados (mobilidade) | CC Atribuição segundo o portal; **licença não relida** (a publicação das linhas e paradas foi decidida pela autora, com atribuição à EPTC; ver `docs/inventario_fontes.md`) |
 | Open-Meteo (reanálise baseada em ERA5) | Posição dos cenários de 10, 20 e 30 mm entre os eventos de 2017 a 2026 | Registro do software em CC BY 4.0; termos da API de dados não relidos; só números agregados |
 
 Condição de cada fonte, derivados e pendências de licença: [`docs/inventario_fontes.md`](docs/inventario_fontes.md). Avisos de terceiros do mapa-base: `src/flooding_mapping/app/static/vendor/mapa/AVISOS.md`. O código está sob licença MIT (`LICENSE`); essa licença
@@ -108,4 +108,4 @@ data/                       dados brutos, intermediários e derivados: NÃO vers
 
 ## Aplicação
 
-Endereço de publicação configurado em `config/publicacao.json`: <https://flooding-mapping-capstone.pages.dev> (não verificado nesta revisão). Os filtros de mobilidade são opcionais, ficam desligados por padrão e **não estão na versão publicada**: só existem em builds locais com `--mobilidade`.
+Endereço de publicação configurado em `config/publicacao.json`: <https://flooding-mapping-capstone.pages.dev> (não verificado nesta revisão). Os filtros de mobilidade são opcionais e ficam desligados por padrão. Os dados da camada estão preparados em prefixo próprio do R2 (`mobilidade-9219c7c26844`); enquanto ela não for enviada e declarada em `config/publicacao.json`, só existe em builds locais com `--mobilidade`. Procedimento: [`docs/r2_cache.md`](docs/r2_cache.md); mais informações na [documentação técnica](docs/documentacao_tecnica_final.md).

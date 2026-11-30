@@ -103,6 +103,42 @@ def preparar_geoai(geoai: Path, saida: Path, manifestos: Path | None = None) -> 
     return resumo
 
 
+def preparar_mobilidade(mobilidade: Path, saida: Path, manifestos: Path | None = None) -> dict:
+    """A camada opcional de mobilidade num prefixo PRÓPRIO, ``mobilidade-<hash>/``, sem tocar a versão principal dos dados (nem ``fase3_web``). O hash vem do conteúdo de todos os
+    arquivos da pasta ``mobilidade_web``. Escreve a pasta preparada (com cabecalhos.json, no mesmo formato) e, em ``manifestos``, o resumo versionado com o hash que a página confere."""
+    arquivos = manifesto.listar(mobilidade)
+    meta_b = (mobilidade / "meta.json").read_bytes()
+    meta = json.loads(meta_b)
+    resumo_hash = hashlib.sha256()
+    for rel, a in arquivos.items():
+        resumo_hash.update(f"mobilidade/{rel}:{a['sha256']}\n".encode())
+    prefixo = "mobilidade-" + resumo_hash.hexdigest()[:12]
+    raiz = saida / prefixo
+    shutil.rmtree(raiz, ignore_errors=True)
+    objetos = {}
+    for rel in arquivos:
+        chave = f"mobilidade/{rel}"
+        original = (mobilidade / rel).read_bytes()
+        h = cabecalhos_do_objeto(chave, True)
+        corpo = gzip.compress(original, 9, mtime=0) if h.get("content_encoding") == "gzip" else original
+        (raiz / chave).parent.mkdir(parents=True, exist_ok=True)
+        (raiz / chave).write_bytes(corpo)
+        objetos[chave] = {**h, "bytes": len(corpo), "bytes_originais": len(original), "sha256_do_original": hashlib.sha256(original).hexdigest()}
+    resumo = {"versao_dos_dados": prefixo, "objetos": len(objetos), "bytes": sum(o["bytes"] for o in objetos.values()), "bytes_originais": sum(o["bytes_originais"] for o in objetos.values())}
+    (raiz / "cabecalhos.json").write_text(json.dumps({"resumo": resumo, "objetos": objetos}, ensure_ascii=False, indent=1), encoding="utf-8")
+    if manifestos:
+        g = meta["gtfs"]
+        man = {"formato": 1, "versao_dos_dados": prefixo, "camada": "mobilidade", "natureza": meta["natureza"],
+               "mobilidade": {"meta_sha256": objetos["mobilidade/meta.json"]["sha256_do_original"], "meta_bytes": len(meta_b), "camadas": {k: v["registros"] for k, v in meta["camadas"].items()},
+                              "gtfs": {"feed_version": g["feed_version"], "feed_end_date": g["feed_end_date"], "feed_vigente_na_execucao": g["feed_vigente_na_execucao"]}},
+               "objetos_no_bucket": len(objetos), "bytes_no_bucket": resumo["bytes"],
+               "fontes_dos_hashes": ["data/processed/mobilidade_web/ (tools/preparar_camada_mobilidade.py)", f"data/interim/r2_preparado/{prefixo}/cabecalhos.json (este script)", "outputs/tables/analise_mobilidade/manifesto.json (fontes e regras da análise)"],
+               "observacao": "Prefixo próprio da camada de mobilidade: não faz parte da versão principal dos dados e não a substitui. Itinerários e paradas do GTFS da EPTC (feed vencido, serviço programado); "
+                             "a licença do GTFS não foi relida e a publicação foi decidida pela autora. Cruzamento de camadas e de rede, sem risco, previsão nem probabilidade."}
+        (manifestos / f"manifesto_{prefixo}.json").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return resumo
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--fase3", type=Path, default=RAIZ / "data/processed/fase3_web")
@@ -110,9 +146,15 @@ def main() -> None:
     ap.add_argument("--saida", type=Path, default=RAIZ / "data/interim/r2_preparado")
     ap.add_argument("--geoai", type=Path, default=RAIZ / "data/processed/geoai_web", help="a camada E (experimental) entra se a pasta existir")
     ap.add_argument("--so-geoai", action="store_true", help="prepara só a camada E, num prefixo próprio geoai-<hash>, e grava o resumo do manifesto em docs/manifestos/")
+    ap.add_argument("--mobilidade", type=Path, default=RAIZ / "data/processed/mobilidade_web", help="a camada de mobilidade (tools/preparar_camada_mobilidade.py)")
+    ap.add_argument("--so-mobilidade", action="store_true", help="prepara só a camada de mobilidade, num prefixo próprio mobilidade-<hash>, e grava o resumo do manifesto em docs/manifestos/")
     ap.add_argument("--mapa-poa", action="store_true")
     ap.add_argument("--sem-compressao", action="store_true")
     a = ap.parse_args()
+    if a.so_mobilidade:
+        r = preparar_mobilidade(a.mobilidade, a.saida, RAIZ / "docs/manifestos")
+        print(json.dumps(r | {"saida": str(a.saida / r["versao_dos_dados"])}, ensure_ascii=False, indent=1))
+        return
     if a.so_geoai:
         r = preparar_geoai(a.geoai, a.saida, RAIZ / "docs/manifestos")
         print(json.dumps(r | {"saida": str(a.saida / r["versao_dos_dados"])}, ensure_ascii=False, indent=1))

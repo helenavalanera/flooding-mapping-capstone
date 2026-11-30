@@ -35,6 +35,9 @@ AVISOS = ["Cruzamento de camadas e de rede: não é risco, previsão de alagamen
           "Itinerários casados aos trechos por proximidade: a exposição do coletivo é um limite inferior.",
           "Calçadas e travessias do OpenStreetMap são incompletas: ausência de registro não significa ausência de calçada.",
           "Alternativas viárias: desvio local calculado na malha dirigível, sem dados de demanda ou de tráfego."]
+ATRIBUICAO = ["Itinerários e paradas: Empresa Pública de Transporte e Circulação (EPTC), GTFS aberto do portal de dados abertos de Porto Alegre (Creative Commons Atribuição, segundo o portal).",
+              "Ruas, calçadas e travessias: © colaboradores do OpenStreetMap (ODbL).",
+              "Classes por trecho derivadas das camadas de escoamento e de drenagem (Prefeitura de Porto Alegre), com a atribuição de docs/base_legal_dados.md."]
 # Colunas consultáveis por camada (lista fixa: nada além disto chega ao navegador).
 DETALHE_PRIORITARIOS = ["segmento_id", "nome", "bairro", "highway", "triagem_territorial", "sinal_combinado_prioritario", "pct_geracao", "pct_concentracao", "pct_retencao",
                         "gtfs_n_linhas", "gtfs_n_viagens_dia_ref", "gtfs_n_paradas", "caminhavel", "ped_calcada_mapeada", "ped_calcada_declarada_ausente",
@@ -108,7 +111,7 @@ def preparar(entradas: dict, saida: Path, trabalho: Path) -> dict:
     camadas = preparar_camadas(entradas)
     shutil.rmtree(saida, ignore_errors=True)
     trabalho.mkdir(parents=True, exist_ok=True)
-    meta = {"versao": VERSAO, "natureza": "cruzamento de camadas e de rede: nada aqui é risco, previsão, profundidade ou probabilidade", "avisos": AVISOS,
+    meta = {"versao": VERSAO, "natureza": "cruzamento de camadas e de rede: nada aqui é risco, previsão, profundidade ou probabilidade", "avisos": AVISOS, "atribuicao": ATRIBUICAO,
             "tamanho_do_fragmento": dren.TAMANHO_DO_FRAGMENTO, "gtfs": entradas["gtfs"], "regras": entradas["regras"], "entradas_sha256": entradas["sha256"], "camadas": {},
             "recorte_rede_caminhavel": "só trechos caminháveis de Porto Alegre em triagem elevada (a rede inteira não cabe no orçamento da camada)",
             "sintese_por_bairro": sintese_por_bairro(entradas["bairros"], entradas["n_sinal_total"], entradas["n_sinal_com_bairro"])}
