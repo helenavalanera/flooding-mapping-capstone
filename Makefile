@@ -7,7 +7,8 @@ M  := $(PY) -m flooding_mapping
 
 .PHONY: all help downloads validar preparar cenarios suscetibilidade chuva \
         mobilidade robustez tipologia mapas criticidade abrir test coletar \
-        estado-dados estado-chuva estado-modelo estado-avaliacao estado rede site servir demo
+        estado-dados estado-chuva estado-modelo estado-avaliacao estado rede site servir demo \
+        analise-mobilidade camada-mobilidade site-mobilidade
 
 all: downloads validar preparar cenarios suscetibilidade chuva mobilidade \
      robustez tipologia mapas  ## roda as etapas 1 a 10 em ordem
@@ -101,3 +102,12 @@ servir:  ## dashboard, PWA (/pwa/) e API em http://127.0.0.1:8000
 
 demo:  ## demonstração controlada (dados SINTÉTICOS em memória): painel em :8766 e PWA em :8766/pwa/
 	$(PY) -W ignore tests/e2e/servidor_demo.py --porta 8766 --avisar
+
+analise-mobilidade:  ## análise offline de mobilidade por trecho (classes, coletivo, pedestres, carros) em outputs/tables/analise_mobilidade/ (~50 min; SEM_TRIAGEM_LOCAL=1 leva ~8 min)
+	PYTHONPATH=src $(PY) -m flooding_mapping.analise_mobilidade.executar $(if $(SEM_TRIAGEM_LOCAL),--sem-triagem-local,)
+
+camada-mobilidade:  ## prepara data/processed/mobilidade_web/ (tiles, detalhe e meta) a partir da análise de mobilidade
+	PYTHONPATH=src $(PY) tools/preparar_camada_mobilidade.py
+
+site-mobilidade:  ## monta o site local com os filtros opcionais de mobilidade (não publica nada)
+	PYTHONPATH=src $(PY) -m flooding_mapping.app.build --out site --sem-publicacao --mobilidade data/processed/mobilidade_web

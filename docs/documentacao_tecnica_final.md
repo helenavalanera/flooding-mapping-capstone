@@ -128,3 +128,71 @@ A camada foi preparada com imagem WebP em Web Mercator (5 classes de 0,2, transp
 4. Validar o produto em celular físico e rodar uma auditoria de acessibilidade.
 5. Obter eventos datados de alagamento com chuva associada, e capacidade e conectividade da drenagem, para uma validação hidrológica.
 6. Obter ortoimagem licenciada para a validação independente da camada GeoAI.
+
+---
+
+## 12. Fechamento (novembro de 2026): arquitetura atual e integração da mobilidade
+
+Esta parte acrescenta ao documento o estado depois da análise de mobilidade. O que está acima segue valendo; onde houver diferença, vale esta parte.
+
+### 12.1 Componentes e fluxo de dados
+
+```text
+Fontes (data/raw, fora do Git) ──► Fase 3 (motor: A geração, B concentração, C topografia) ──► fase3_web/ (tiles + detalhe)
+                                  Drenagem cadastrada (D) ─────────────────────────────────► drenagem_web/
+                                  GeoAI (E, experimental) ─────────────────────────────────► geoai/
+Fase 3 + drenagem + GeoAI + GTFS + OSM + eventos ──► analise_mobilidade/ (offline) ──► outputs/tables/analise_mobilidade/ + manifesto.json
+outputs/tables/analise_mobilidade/ ──► camada_mobilidade.py ──► data/processed/mobilidade_web/ (tiles MVT + detalhe + meta.json)
+app/build.py (--fase3 --drenagem --mobilidade, todos opcionais) ──► site/ ──► mapa existente (mobilidade.js só age se declarada)
+```
+
+A interface continua com quatro abas (Resultados, Mapa, Simulador, Proveniência). A mobilidade **não é aba**: é um grupo de filtros opcionais, desligados por padrão, dentro do painel de controles do mapa.
+
+### 12.2 Módulos adicionados, modificados e removidos do fluxo vigente
+
+| Tipo | Item | Observação |
+|---|---|---|
+| adicionado | `src/flooding_mapping/analise_mobilidade/` (`espinha`, `coletivo`, `pedestres`, `carros`, `executar`) | análise offline por trecho; reutiliza `robustness.build_graph`, `remove_segments` e `criticality.screen_segment` |
+| adicionado | `src/flooding_mapping/camada_mobilidade.py`, `tools/preparar_camada_mobilidade.py` | mesmo formato da drenagem; reutiliza `camada_drenagem.fragmentos/escrever_geojson` e `camada_fase3.gerar_tiles` |
+| adicionado | `src/flooding_mapping/app/static/mobilidade.js` | filtros e consulta ao clicar; inerte sem `FM_DADOS.mobilidade` |
+| modificado | `app/build.py` | parâmetro `mobilidade` e flag `--mobilidade`; sem a flag o retorno e os arquivos não mudam |
+| modificado | `Makefile`, `tools/consolidar_documentacao.py`, `docs/inventario_fontes.md`, `README.md`, `docs/README.md` | só acréscimos de alvos e entradas, mais a linha do GTFS e o README enxuto |
+| removido do fluxo vigente (preservado) | seções de frentes arquivadas do README | movidas sem alteração para [`historico_frentes_arquivadas.md`](historico_frentes_arquivadas.md) |
+| não alterado | camadas A a E, `fase3_web/`, `drenagem_web/`, `static/data/*.json`, `territorio_poa.json`, `mapa.js` | os testes de escopo e de build passam sem mudança |
+
+### 12.3 Decisões arquiteturais e justificativas
+
+- **Opt-in como a drenagem:** a mobilidade usa o mecanismo que já existe (pasta derivada com `meta.json` e SHA-256, tiles MVT, detalhe por fragmento), em vez de outra arquitetura; sem a flag, nada é publicado.
+- **Fora do registro de camadas de `mapa.js`:** evita alterar `territorio_poa.json` (distribuído) e a igualdade que um teste impõe entre os dois; `mobilidade.js` usa o mapa nativo e o painel já existentes.
+- **MVT para geometria, JSON para atributos:** o formato binário não é renomeado; os atributos consultáveis têm lista fixa de colunas (sem m² de A e B, sem texto de notícias).
+- **Rede caminhável recortada à triagem elevada:** 24.432 trechos; a rede inteira não foi gerada, e a camada declara o recorte no `meta.json`.
+- **Sem índice único e sem treino de modelo:** classes transparentes sobre A e B; C e a contagem de eventos ficam independentes.
+
+### 12.4 Regras de classificação e indicadores
+
+Por trecho de Porto Alegre (143.374 trechos de `matriz_trechos`; o recorte oficial de 143.149 acrescenta 225 de bairros que passam do limite, ver [`recorte_municipal.md`](recorte_municipal.md)): `triagem_territorial` (A e B no terço superior: elevada = ambos, intermediária = um, baixa = nenhum) e `sinal_combinado_prioritario` (A e B no décimo superior ao mesmo tempo: 3.144 trechos, 382,4 km). Os postos são calculados só entre trechos de Porto Alegre. C (topografia) fica fora das classes: 77% dos trechos dividem o mesmo posto. A versão anterior da espinha usava A, B e C e a coluna se chamava `suscetibilidade`; foi substituída por decisão metodológica registrada. Indicadores de exposição, parâmetros e limites: [`analise_mobilidade.md`](analise_mobilidade.md).
+
+### 12.5 Fontes, versões, datas e limitações dos dados de mobilidade
+
+| Fonte | Versão/data | Limitação |
+|---|---|---|
+| GTFS da EPTC | feed `3.5@20250918`, vigência até 2025-12-18, dia de referência 2025-10-30 | **vencido** (346 dias na execução); serviço programado; casamento por proximidade (30 m casa 71% dos pontos); licença não relida |
+| OpenStreetMap (Geofabrik, recorte de Porto Alegre) | `data/interim/poa.osm.pbf` de 25/10/2026 | calçadas em 12,3% das vias de tráfego; travessias em 1.899 trechos |
+| Eventos noticiados | `data/events/events.csv`, 24 eventos de 2019-09-17 a 2025-06-18 (19 com coordenada) | geocodificação aproximada; referência, não validação |
+| Fase 3, drenagem, GeoAI | ver seções 3 a 5 | sem alteração |
+
+SHA-256 e datas de cada fonte de uma execução ficam em `outputs/tables/analise_mobilidade/manifesto.json` (os nove hashes foram conferidos contra os arquivos).
+
+### 12.6 Componentes por estado
+
+| Componente | Estado |
+|---|---|
+| Motor da Fase 3 (A, B, C), drenagem (D), landing, painel com quatro abas, site estático | **implementado** |
+| Análise de mobilidade offline e filtros opcionais do mapa | **implementado e testado**; demonstrável localmente; **não publicado** |
+| GeoAI, fração construída (E) | **experimental** (não alimenta o motor nem as classes) |
+| Frente estadual (DAER, S2iD, CPRv BM, previsão de 72 h), PWA, painel de duas escalas, coletor, gatilho municipal | **arquivado** ([`historico_frentes_arquivadas.md`](historico_frentes_arquivadas.md)) |
+| GTFS vigente; revisão de C; sentido de circulação no casamento; conectividade a pé por trecho; mapas estáticos dos produtos; evidência de campo | **planejado/pendente** (nada disso existe hoje) |
+
+### 12.7 Testes e pendências conhecidas
+
+Contagens e resultado da última execução: [`estado_final_projeto.md`](estado_final_projeto.md). Cinco testes falham por um artefato local desatualizado (`data/processed/fase3_web/` sem o recorte municipal); não foram corrigidos de propósito, porque a regeneração alteraria dados distribuídos.

@@ -6,6 +6,7 @@ Nome, finalidade e localização de cada documento do Flooding Mapping. Os docum
 
 | Documento | Finalidade | Localização |
 |---|---|---|
+| [Análise de mobilidade: triagem territorial e exposição por trecho viário](analise_mobilidade.md) | Análise offline de mobilidade: triagem territorial, sinal combinado e exposição de coletivo, pedestres e carros por trecho. | `docs/analise_mobilidade.md` |
 | [Flooding Mapping: documentação técnica final](documentacao_tecnica_final.md) | Documentação técnica final: arquitetura, camadas, fontes, publicação, limitações, o que foi feito, o que ficou em espera e o que não deu certo. | `docs/documentacao_tecnica_final.md` |
 | [Fase 3: entradas e saídas (proposta original e o que foi implementado)](fase3_entradas_e_saidas.md) | Entradas e saídas da Fase 3: proposta original e o que foi implementado. | `docs/fase3_entradas_e_saidas.md` |
 | [Fase 3: o motor de contribuição potencial e o indicador topográfico](fase3_motor.md) | O motor de contribuição potencial e o indicador topográfico (dimensões A, B e C). | `docs/fase3_motor.md` |
@@ -56,7 +57,10 @@ Nome, finalidade e localização de cada documento do Flooding Mapping. Os docum
 |---|---|---|
 | [Auditoria de escopo: o produto ativo é só Porto Alegre](auditoria_escopo_porto_alegre.md) | Auditoria de escopo: o produto ativo é só Porto Alegre. | `docs/auditoria_escopo_porto_alegre.md` |
 | [Auditoria final, testes e preparação para 01/12/2026](auditoria_final_2026-11.md) | Auditoria final, testes e preparação para 01/12/2026. | `docs/auditoria_final_2026-11.md` |
+| [Auditoria do backup no Drive (old/ e dados)](auditoria_old_drive.md) | Auditoria do backup no Drive: onde está o material arquivado, o que há e o que não há (GTFS, 2024, pedestres). | `docs/auditoria_old_drive.md` |
 | [Aderência aos requisitos oficiais do Capstone (FTL Brasil, Space Tech Bootcamp 2026)](capstone_requisitos.md) | Aderência aos requisitos oficiais do Capstone (FTL Brasil). | `docs/capstone_requisitos.md` |
+| [Checklist de submissão](checklist_submissao.md) | Checklist de submissão: itens verificados e dependências externas. | `docs/checklist_submissao.md` |
+| [Estado final do projeto](estado_final_projeto.md) | Estado final: prontidão por funcionalidade, testes, falhas conhecidas, reprodução e pendências. | `docs/estado_final_projeto.md` |
 | [Fase 4.1: auditoria, desempenho e preparação para demonstração](fase41_auditoria.md) | Fase 4.1: auditoria, desempenho e preparação para a demonstração. | `docs/fase41_auditoria.md` |
 | [Relatório final de QA e matrizes de aceite](qa_relatorio_final.md) | Relatório final de QA e matrizes de aceite. | `docs/qa_relatorio_final.md` |
 
@@ -69,6 +73,7 @@ Nome, finalidade e localização de cada documento do Flooding Mapping. Os docum
 | [Roteiro de apresentação do capstone](roteiro_apresentacao.md) | Roteiro de apresentação do capstone. | `docs/roteiro_apresentacao.md` |
 | [Roteiro da apresentação curta (template FTL)](roteiro_apresentacao_curta.md) | Roteiro da apresentação curta (template FTL). | `docs/roteiro_apresentacao_curta.md` |
 | [Síntese para a apresentação acadêmica: resultados, limites e conclusão](sintese_academica.md) | Síntese acadêmica: resultados, limites e conclusão. | `docs/sintese_academica.md` |
+| [Storytelling da entrega](storytelling_entrega.md) | Roteiro da entrega com cada afirmação marcada como confirmada, hipótese ou futura. | `docs/storytelling_entrega.md` |
 
 ## Histórico: frentes arquivadas
 
@@ -79,6 +84,7 @@ Nome, finalidade e localização de cada documento do Flooding Mapping. Os docum
 | [Contrato de dados: eventos e cenários](events_contract.md) | Contrato de dados de eventos e cenários (frente anterior). | `docs/events_contract.md` |
 | [Extração de eventos a partir de texto (Fase 1)](extracao.md) | Extração de eventos a partir de texto (Fase 1, arquivada). | `docs/extracao.md` |
 | [Guia de uso: painel (desktop) e PWA (celular)](guia_de_uso.md) | Guia de uso do painel e do PWA (PWA arquivado). | `docs/guia_de_uso.md` |
+| [Histórico: frentes arquivadas e material anterior](historico_frentes_arquivadas.md) | Frentes arquivadas e material anterior: onde está cada item, estado e finalidade, e o conteúdo antigo do README. | `docs/historico_frentes_arquivadas.md` |
 | [Hospedagem do servidor](hospedagem.md) | Hospedagem do servidor (frente anterior). | `docs/hospedagem.md` |
 | [Gatilho municipal de risco hídrico: dados, método e resultados (estrito)](ml_gatilho.md) | Gatilho municipal de risco hídrico (frente estadual arquivada). | `docs/ml_gatilho.md` |
 | [Operação de ocorrências: como confirmar, declarar impacto e corrigir](operacao_ocorrencias.md) | Operação de ocorrências (frente de monitoramento arquivada). | `docs/operacao_ocorrencias.md` |

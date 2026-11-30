@@ -129,7 +129,7 @@ def copiar_interface(out: Path) -> None:
         shutil.copy(path, out / "data" / path.name)
 
 
-def build_site(out: Path, fase3: Path | None = None, drenagem: Path | None = None, r2_origem: str | None = None, publicacao: dict | None = None) -> dict:
+def build_site(out: Path, fase3: Path | None = None, drenagem: Path | None = None, r2_origem: str | None = None, publicacao: dict | None = None, mobilidade: Path | None = None) -> dict:
     """Escreve o site em ``out`` e devolve o que foi publicado. ``publicacao`` (de ``carregar_publicacao``) liga a configuração de produção: URLs e hashes do R2 no
     ``config-dados.js`` e a origem do R2 na política de conteúdo; sem ela o site fica com a configuração local."""
     shutil.rmtree(out, ignore_errors=True)
@@ -146,6 +146,17 @@ def build_site(out: Path, fase3: Path | None = None, drenagem: Path | None = Non
     if drenagem is not None:   # opt-in (--drenagem): a camada de drenagem cadastrada, também derivada e fora do Git
         shutil.copytree(drenagem, out / "drenagem")
         published["drenagem"] = True
+    if mobilidade is not None:   # opt-in (--mobilidade): filtros de mobilidade no mapa existente; sem a flag nada disto é publicado e o padrão não muda
+        shutil.copytree(mobilidade, out / "mobilidade")
+        shutil.copy(STATIC / "mobilidade.js", out / "mobilidade.js")
+        painel = (out / "painel.html").read_text(encoding="utf-8")
+        marca = '<script src="painel.js"></script>'
+        if marca not in painel:
+            raise ValueError("painel.html sem o script painel.js: não dá para acrescentar mobilidade.js")
+        (out / "painel.html").write_text(painel.replace(marca, '<script src="mobilidade.js"></script>\n  ' + marca), encoding="utf-8")
+        cfg = out / "config-dados.js"
+        cfg.write_text(cfg.read_text(encoding="utf-8") + '\nwindow.FM_DADOS.mobilidade = "mobilidade/";   /* camada opcional (build --mobilidade): sem esta linha os filtros não aparecem */\n', encoding="utf-8")
+        published["mobilidade"] = True
     (out / ".nojekyll").write_text("")
     (out / "_headers").write_text(cabecalhos(r2_origem), encoding="utf-8")
     published["cabecalhos"] = True
@@ -156,13 +167,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Monta o site estático de Porto Alegre")
     parser.add_argument("--out", type=Path, default=Path("site"))
     parser.add_argument("--drenagem", type=Path, default=None, help="data/processed/drenagem_web (tools/preparar_camada_drenagem.py): publica a camada de drenagem cadastrada com o site")
+    parser.add_argument("--mobilidade", type=Path, default=None, help="data/processed/mobilidade_web (tools/preparar_camada_mobilidade.py): acrescenta ao mapa os filtros opcionais de mobilidade")
     parser.add_argument("--fase3", type=Path, default=None, help="data/processed/fase3_web (tools/preparar_camada_fase3.py): publica a camada da Fase 3 com o site")
     parser.add_argument("--r2-origem", default=None, help="origem pública do R2 (https://dados.exemplo.org), acrescentada a connect-src e img-src do _headers")
     parser.add_argument("--publicacao", type=Path, default=PUBLICACAO, help="config/publicacao.json: R2 e versão de produção (r2_url nulo = build local)")
     parser.add_argument("--sem-publicacao", action="store_true", help="ignora config/publicacao.json e gera a configuração local")
     args = parser.parse_args()
     pub = None if args.sem_publicacao else carregar_publicacao(args.publicacao)
-    print(json.dumps(build_site(args.out, args.fase3, args.drenagem, args.r2_origem, pub), ensure_ascii=False))
+    print(json.dumps(build_site(args.out, args.fase3, args.drenagem, args.r2_origem, pub, args.mobilidade), ensure_ascii=False))
 
 
 if __name__ == "__main__":
