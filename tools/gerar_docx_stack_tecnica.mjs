@@ -137,7 +137,7 @@ corpo.push(item("Aplicação: Cloudflare Pages, endereço configurado https://fl
 corpo.push(item("Dados derivados: Cloudflare R2, versão d-b7f6f03555d9 (camadas fase3 e drenagem, mais a camada de GeoAI); a página confere o SHA-256 do meta.json de cada camada antes de usá-lo."));
 corpo.push(item("Política de conteúdo (CSP) escrita no _headers pelo build: origem própria, cdnjs, s3.amazonaws.com (relevo) e a origem do R2."));
 corpo.push(item("GitHub Actions: publicar-site.yml, acionado manualmente (workflow_dispatch); nenhum push dispara publicação."));
-corpo.push(item("A camada de mobilidade está preparada para publicação em prefixo próprio do R2 (mobilidade-9219c7c26844, 3.538 objetos, 2,5 MB) com manifesto próprio; o envio ao R2 e o deploy dependem das credenciais da autora e ainda não foram feitos."));
+corpo.push(item("A camada de mobilidade está no R2 em prefixo próprio (mobilidade-9219c7c26844, 3.538 objetos, 2,5 MB), verificada pela URL pública e declarada em config/publicacao.json; ela aparece no site público depois do próximo deploy do Pages (manual)."));
 corpo.push(item("Licença do GTFS da EPTC: não relida; a autora decidiu publicar linhas e paradas assim, com atribuição à EPTC."));
 
 corpo.push(h1("9. Qualidade e testes"));

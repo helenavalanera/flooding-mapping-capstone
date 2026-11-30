@@ -8,7 +8,7 @@ Verificação de 2026-11-29 (branch `develop`, base `ae5a7f4`; as alterações l
 |---|---|
 | Pronto para demonstração? | **Sim, localmente**: build com `--mobilidade`, filtros desligados por padrão, camadas e consulta ao clicar funcionando em Chrome (capturas reais em `figuras/mobilidade_0*.png`). Exige os dados locais em `data/` e o `rs.pmtiles`. |
 | Pronto para submissão? | **Código, testes e documentação: sim, com ressalvas.** A submissão em si (commit, push, publicação) não foi feita e depende de decisão da autora. |
-| Pendências impeditivas | Nenhuma técnica. Dependem das credenciais e de decisão da autora: (1) enviar a camada de mobilidade ao R2 (`mobilidade-9219c7c26844`), ligar `mobilidade_publicada` em `config/publicacao.json` e fazer o deploy; (2) a licença do GTFS da EPTC segue não relida: a autora decidiu publicar assim, com atribuição à EPTC, e o risco fica registrado; (3) `data/processed/fase3_web/` **não** será regenerado (decisão da autora; as 5 falhas ficam documentadas). |
+| Pendências impeditivas | Nenhuma técnica. Dependem de ação da autora: (1) o deploy do Pages (`publicar-site.yml`, manual) para a mobilidade aparecer no site público; a camada já está enviada ao R2 e verificada (3.538 de 3.538 objetos) e `mobilidade_publicada` está ligada em `config/publicacao.json`; (2) a licença do GTFS da EPTC segue não relida: a autora decidiu publicar assim, com atribuição à EPTC, e o risco fica registrado; (3) `data/processed/fase3_web/` **não** será regenerado (decisão da autora; as 5 falhas ficam documentadas). |
 | Riscos residuais | Ver "Riscos e inconsistências abertas". |
 
 ## Prontidão por funcionalidade (quatro estados)
@@ -16,9 +16,9 @@ Verificação de 2026-11-29 (branch `develop`, base `ae5a7f4`; as alterações l
 | Funcionalidade | Implementado | Testado | Demonstrável | Publicado |
 |---|---|---|---|---|
 | Motor da Fase 3, drenagem, landing, painel (4 abas), site estático | sim | sim | sim | configurado para `https://flooding-mapping-capstone.pages.dev` (não verificado nesta revisão) |
-| Classes `triagem_territorial` e `sinal_combinado_prioritario` | sim | sim (`test_analise_mobilidade_espinha.py`) | sim | **não**; preparada para publicação (`mobilidade-9219c7c26844`), envio ao R2 e deploy pendentes |
-| Coletivo, pedestres e carros por trecho (offline) | sim | sim (`test_analise_mobilidade_modais.py`) | sim (tabelas em `outputs/`) | **não**; preparada para publicação (`mobilidade-9219c7c26844`), envio ao R2 e deploy pendentes |
-| Camada e filtros de mobilidade no mapa | sim | sim (`test_camada_mobilidade.py`, regressão do build e do escopo) | sim, local | **não**; preparada para publicação (`mobilidade-9219c7c26844`), envio ao R2 e deploy pendentes |
+| Classes `triagem_territorial` e `sinal_combinado_prioritario` | sim | sim (`test_analise_mobilidade_espinha.py`) | sim | dados **no R2, verificados** (`mobilidade-9219c7c26844`); **site: deploy do Pages pendente** |
+| Coletivo, pedestres e carros por trecho (offline) | sim | sim (`test_analise_mobilidade_modais.py`) | sim (tabelas em `outputs/`) | dados **no R2, verificados** (`mobilidade-9219c7c26844`); **site: deploy do Pages pendente** |
+| Camada e filtros de mobilidade no mapa | sim | sim (`test_camada_mobilidade.py`, regressão do build e do escopo) | sim, local | dados **no R2, verificados** (`mobilidade-9219c7c26844`); **site: deploy do Pages pendente** |
 | GeoAI, fração construída (E) | sim | sim | sim | experimental |
 | Frentes arquivadas | preservadas | fora da suíte atual | não | não |
 

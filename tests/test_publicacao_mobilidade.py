@@ -76,10 +76,12 @@ def configurar(tmp_path, **mob):
     return arq, r
 
 
-def test_the_committed_configuration_does_not_publish_mobility_until_the_objects_are_uploaded():
+def test_the_committed_configuration_publishes_mobility_with_its_own_prefix_and_manifest():
     c = json.loads((RAIZ / "config/publicacao.json").read_text(encoding="utf-8"))
-    assert not c.get("mobilidade_publicada")
-    assert build.carregar_publicacao(RAIZ / "config/publicacao.json") is None or build.carregar_publicacao(RAIZ / "config/publicacao.json")["mobilidade_cfg"] is None
+    assert c["mobilidade_publicada"] is True and c["mobilidade"] == {"prefixo": "mobilidade-9219c7c26844", "manifesto": "docs/manifestos/manifesto_mobilidade-9219c7c26844.json"}
+    assert c["versao"] == "d-b7f6f03555d9" and c["camadas_publicadas"] == ["fase3", "drenagem"]                          # a versão principal não mudou
+    pub = build.carregar_publicacao(RAIZ / "config/publicacao.json")
+    assert pub["mobilidade_cfg"]["url"] == f"{c['r2_url']}/mobilidade-9219c7c26844/mobilidade/" and len(pub["mobilidade_cfg"]["meta_sha256"]) == 64
 
 
 def test_a_valid_mobility_configuration_gives_the_prefixed_url_and_the_meta_hash(tmp_path):
@@ -115,6 +117,8 @@ def test_a_production_build_points_the_page_to_the_r2_without_copying_the_folder
 def test_without_the_mobility_configuration_the_production_build_is_unchanged(tmp_path):
     c = json.loads((RAIZ / "config/publicacao.json").read_text(encoding="utf-8"))
     c["r2_url"] = URL
+    c.pop("mobilidade_publicada", None)                                                                                   # a configuração versionada já a liga: aqui se testa a ausência
+    c.pop("mobilidade", None)
     (tmp_path / "p.json").write_text(json.dumps(c))
     out = tmp_path / "site"
     res = build.build_site(out, publicacao=build.carregar_publicacao(tmp_path / "p.json"))

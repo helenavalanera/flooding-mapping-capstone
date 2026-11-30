@@ -13,8 +13,9 @@ Marcado só o que foi verificado em 2026-11-29. `[x]` verificado · `[ ]` penden
 - [x] Quatro abas preservadas; build padrão idêntico ao anterior (testado).
 - [x] Filtros de mobilidade opcionais, desligados por padrão, com consulta ao clicar (capturas reais).
 - [ ] Verificação em celular e com `--fase3` e `--drenagem` ligadas: não feita.
-- [x] Camada de mobilidade preparada para publicação em prefixo próprio (`mobilidade-9219c7c26844`, 3.538 objetos, manifesto em `docs/manifestos/`), com testes; ensaio do envio feito sem credencial.
-- [ ] Mobilidade na versão publicada: **não publicada**; falta enviar ao R2 (`tools/enviar_para_r2.py --enviar`, com as credenciais `R2_*` da autora), ligar `mobilidade_publicada` em `config/publicacao.json` e fazer o deploy do Pages. **(externo)**
+- [x] Camada enviada ao R2 e verificada pela URL pública: 3.538 de 3.538 objetos conferem (tamanho, SHA-256 do original, encoding, cache-control e content-type) e o `meta.json` bate com o manifesto (`mobilidade-9219c7c26844`).
+- [x] `mobilidade_publicada` ligada em `config/publicacao.json`; o build de produção declara a camada com o hash esperado do `meta.json`.
+- [ ] Mobilidade visível no site público: falta o deploy do Pages (`publicar-site.yml`, manual). **(externo)**
 
 ## Dados e fontes
 - [x] Manifesto: 9 SHA-256 conferidos; contagens conferidas.
@@ -38,4 +39,4 @@ Marcado só o que foi verificado em 2026-11-29. `[x]` verificado · `[ ]` penden
 
 ## Git
 - [x] Alterações em um commit em `develop`, em nome da autora; nenhum deploy executado (os fluxos de publicação são manuais).
-- [ ] Publicação (envio ao R2 e deploy) da versão com mobilidade: não feita. **(externo)**
+- [ ] Deploy do Pages com a mobilidade: não feito (o push não dispara publicação). **(externo)**

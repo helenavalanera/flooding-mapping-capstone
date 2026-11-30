@@ -13,5 +13,10 @@
  "geoai": {
   "prefixo": "geoai-f11490d2ef1a",
   "manifesto": "docs/manifestos/manifesto_geoai-f11490d2ef1a.json"
+ },
+ "mobilidade_publicada": true,
+ "mobilidade": {
+  "prefixo": "mobilidade-9219c7c26844",
+  "manifesto": "docs/manifestos/manifesto_mobilidade-9219c7c26844.json"
  }
 }
